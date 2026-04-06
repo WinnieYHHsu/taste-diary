@@ -1,0 +1,61 @@
+<div class="space-y-4">
+  <h1 class="text-2xl font-bold text-morandi-dark px-2 mb-4">歷史飲食日記</h1>
+
+  @if (isLoading()) {
+  <div class="text-center py-10 text-morandi-dark text-opacity-50 animate-pulse">正在回顧過往紀錄...</div>
+  } @else if (logs().length === 0) {
+  <div class="bg-white rounded-2xl p-8 text-center border border-morandi-gray border-dashed">
+    <p class="text-morandi-dark text-opacity-60">尚無過往紀錄。</p>
+  </div>
+  } @else {
+  @for (log of logs(); track log.id) {
+  <div class="bg-white rounded-2xl shadow-sm border border-morandi-gray overflow-hidden transition-all">
+    <!-- Collapse Header -->
+    <button (click)="toggleCollapse(log.id)"
+      class="w-full px-5 py-4 flex items-center justify-between hover:bg-morandi-light transition-colors">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-bold text-morandi-dark">{{ log.logDate | date:'yyyy/MM/dd' }}</span>
+        <span
+          class="px-2 py-0.5 bg-morandi-sand text-[10px] font-bold rounded text-morandi-dark uppercase tracking-widest">
+          {{ log.mealEntries.length }} 筆
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="text-right flex items-center gap-3">
+          <span class="text-xs font-bold text-morandi-blue">🔥 {{ getDailyTotals(log.mealEntries).calories }} <span
+              class="text-[9px] font-normal opacity-70">kcal</span></span>
+          <span class="text-xs font-bold text-morandi-green">🥚 {{ getDailyTotals(log.mealEntries).protein }} <span
+              class="text-[9px] font-normal opacity-70">g</span></span>
+        </div>
+        <svg class="w-5 h-5 transition-transform duration-300 text-morandi-gray" [class.rotate-180]="isExpanded(log.id)"
+          fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </div>
+    </button>
+
+    <!-- Collapse Body -->
+    @if (isExpanded(log.id)) {
+    <div class="px-5 pb-5 pt-2 border-t border-morandi-gray border-opacity-30 space-y-2 bg-morandi-light bg-opacity-30">
+      @for (entry of getSortedEntries(log.mealEntries); track entry.id) {
+      <button (click)="openDetail.emit(entry)"
+        class="w-full p-3 bg-white rounded-xl border border-white hover:border-morandi-blue shadow-sm flex justify-between items-center transition-all text-left">
+        <div>
+          <div class="text-[10px] text-morandi-gray font-bold uppercase tracking-wide">
+            {{ getMealTypeName(entry.mealType) }}
+          </div>
+          <div class="font-bold text-sm text-morandi-dark">{{ entry.foodName }}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm font-bold text-morandi-blue">{{ entry.calories }} <span
+              class="text-[10px] font-normal">kcal</span></div>
+          <div class="text-[10px] text-morandi-green font-bold">{{ entry.protein }}g 蛋白</div>
+        </div>
+      </button>
+      }
+    </div>
+    }
+  </div>
+  }
+  }
+</div>

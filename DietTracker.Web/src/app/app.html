@@ -1,0 +1,192 @@
+<div class="min-h-screen bg-morandi-light font-sans text-morandi-dark">
+
+  <!-- NavMenu -->
+  <nav class="bg-white shadow-sm border-b border-morandi-gray p-4 mb-6 sticky top-0 md:relative z-40">
+    <div class="max-w-3xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🥗</span>
+        <span class="font-bold text-xl tracking-tight text-morandi-dark">Taste Diary</span>
+      </div>
+      <div class="flex gap-4 items-center">
+        <a routerLink="/today" routerLinkActive="bg-morandi-green text-white"
+          class="px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-morandi-sand transition-colors">今日飲食</a>
+        <a routerLink="/history" routerLinkActive="bg-morandi-green text-white"
+          class="px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-morandi-sand transition-colors">歷史飲食</a>
+        <button (click)="openAddModal()"
+          class="ml-2 px-4 py-2 bg-morandi-dark text-white rounded-xl text-sm font-bold shadow-sm hover:opacity-90">
+          + 紀錄
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Route View -->
+  <main class="max-w-3xl mx-auto px-4 pb-12">
+    <router-outlet (activate)="onActivate($event)" />
+  </main>
+
+</div>
+
+<!-- 1. Add Meal Modal (Date Support & Scrollbar) -->
+@if (isAddModalOpen()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-morandi-dark bg-opacity-60 backdrop-blur-sm transition-opacity">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in zoom-in duration-200">
+    <div class="p-6 border-b border-morandi-gray border-opacity-30 flex justify-between items-center">
+      <h2 class="text-xl font-bold text-morandi-dark">新增飲食紀錄</h2>
+      <button (click)="closeAddModal()"
+        class="text-3xl leading-none font-light text-morandi-gray hover:text-red-400">&times;</button>
+    </div>
+
+    <!-- Scrollable Content -->
+    <form [formGroup]="mealForm" (ngSubmit)="submitMeal()"
+      class="p-6 space-y-4 max-h-[100vh] overflow-y-auto custom-scrollbar">
+
+      <div>
+        <label class="block text-sm font-medium mb-1 text-opacity-80">紀錄日期</label>
+        <input type="date" formControlName="logDate"
+          class="w-full rounded-lg border-morandi-gray border p-2.5 bg-morandi-light focus:ring-2 focus:ring-morandi-blue focus:outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1 text-opacity-80">餐別</label>
+        <select formControlName="mealType"
+          class="w-full rounded-lg border-morandi-gray border p-2.5 bg-morandi-light focus:ring-2 focus:ring-morandi-blue focus:outline-none">
+          <option [ngValue]="0">早餐</option>
+          <option [ngValue]="1">午餐</option>
+          <option [ngValue]="2">晚餐</option>
+          <option [ngValue]="3">點心</option>
+          <option [ngValue]="4">宵夜</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="block text-sm font-medium text-opacity-80">食物名稱</label>
+          <span class="text-[10px]" [class.text-red-400]="getWordCount() >= 30"
+            [class.text-morandi-gray]="getWordCount() < 30">
+            {{ getWordCount() }} / 30
+          </span>
+        </div>
+        <input type="text" formControlName="foodName" placeholder="例如：鮪魚蛋餅" maxlength="30"
+          class="w-full rounded-lg border-morandi-gray border p-2.5 focus:ring-2 focus:ring-morandi-blue focus:outline-none">
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block text-xs font-medium mb-1">熱量 (kcal)</label><input type="number"
+            formControlName="calories"
+            class="w-full rounded-lg border p-2 text-sm focus:ring-morandi-blue focus:outline-none"></div>
+        <div><label class="block text-xs font-medium mb-1">蛋白質 (g)</label><input type="number" formControlName="protein"
+            class="w-full rounded-lg border p-2 text-sm focus:ring-morandi-blue focus:outline-none"></div>
+        <div><label class="block text-xs font-medium mb-1">碳水 (g)</label><input type="number" formControlName="carbs"
+            class="w-full rounded-lg border p-2 text-sm focus:ring-morandi-blue focus:outline-none"></div>
+        <div><label class="block text-xs font-medium mb-1">脂肪 (g)</label><input type="number" formControlName="fat"
+            class="w-full rounded-lg border p-2 text-sm focus:ring-morandi-blue focus:outline-none"></div>
+      </div>
+
+      <div class="pt-4 flex gap-3">
+        <button type="button" (click)="closeAddModal()"
+          class="flex-1 py-3 rounded-xl border border-morandi-gray font-medium text-sm hover:bg-morandi-light transition-colors">取消</button>
+        <button type="submit" [disabled]="mealForm.invalid"
+          class="flex-1 py-3 rounded-xl bg-morandi-green text-white font-medium text-sm disabled:opacity-50 transition-opacity shadow-sm">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
+}
+
+<!-- 2. Meal Detail Modal (Edit Support & Scrollbar) -->
+@if (selectedMeal()) {
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-morandi-dark bg-opacity-60 backdrop-blur-sm transition-opacity">
+  <div class="bg-white rounded-3xl shadow-xl w-full max-w-sm overflow-hidden animate-in zoom-in duration-200">
+
+    <div class="max-h-[100vh] overflow-y-auto custom-scrollbar">
+      <div class="p-8 text-center relative">
+        <button (click)="closeDetail()"
+          class="absolute top-4 right-4 text-2xl text-morandi-gray hover:text-red-400 focus:outline-none">&times;</button>
+        <div
+          class="inline-block px-3 py-1 bg-morandi-sand bg-opacity-50 text-morandi-dark rounded-full text-[10px] font-bold mb-4 uppercase tracking-widest">
+          {{ getMealTypeName(selectedMeal()!.mealType) }}
+        </div>
+
+        <!-- Read/Edit foodName -->
+        @if (!isEditing()) {
+        <h2 class="text-2xl font-bold text-morandi-dark mb-1">{{ selectedMeal()!.foodName }}</h2>
+        } @else {
+        <div class="mb-4">
+          <input type="text" [formControl]="getControl('foodName')"
+            class="w-full text-center text-xl font-bold text-morandi-dark border-b border-morandi-blue bg-transparent focus:outline-none">
+        </div>
+        }
+        <div class="text-xs text-morandi-gray tracking-wide">{{ selectedMeal()!.timestamp | date:'yyyy/MM/dd
+          HH:mm':'+0800' }}</div>
+      </div>
+
+      <!-- Nutrient Grid -->
+      <div
+        class="bg-morandi-light bg-opacity-40 p-8 grid grid-cols-2 gap-8 text-center border-t border-b border-morandi-gray border-opacity-10">
+        <div>
+          @if (!isEditing()) {
+          <div class="text-2xl font-bold text-morandi-blue">{{ selectedMeal()!.calories }}</div>
+          } @else {
+          <input type="number" [formControl]="getControl('calories')"
+            class="w-20 text-center bg-white rounded border border-morandi-gray text-lg font-bold">
+          }
+          <div class="text-[9px] uppercase font-bold text-morandi-gray tracking-widest mt-1">熱量 kcal</div>
+        </div>
+        <div>
+          @if (!isEditing()) {
+          <div class="text-2xl font-bold text-morandi-green">{{ selectedMeal()!.protein }}g</div>
+          } @else {
+          <input type="number" [formControl]="getControl('protein')"
+            class="w-16 text-center bg-white rounded border border-morandi-gray text-lg font-bold">
+          }
+          <div class="text-[9px] uppercase font-bold text-morandi-gray tracking-widest mt-1">蛋白質</div>
+        </div>
+        <div>
+          @if (!isEditing()) {
+          <div class="text-2xl font-bold text-morandi-blue">{{ selectedMeal()!.carbs }}g</div>
+          } @else {
+          <input type="number" [formControl]="getControl('carbs')"
+            class="w-16 text-center bg-white rounded border border-morandi-gray text-lg font-bold">
+          }
+          <div class="text-[9px] uppercase font-bold text-morandi-gray tracking-widest mt-1">碳水</div>
+        </div>
+        <div>
+          @if (!isEditing()) {
+          <div class="text-2xl font-bold text-morandi-blue">{{ selectedMeal()!.fat }}g</div>
+          } @else {
+          <input type="number" [formControl]="getControl('fat')"
+            class="w-16 text-center bg-white rounded border border-morandi-gray text-lg font-bold">
+          }
+          <div class="text-[9px] uppercase font-bold text-morandi-gray tracking-widest mt-1">脂肪</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="p-6 flex flex-col gap-3">
+        @if (!isEditing()) {
+        <button (click)="toggleEdit()"
+          class="w-full py-3.5 bg-morandi-green text-white rounded-2xl font-bold hover:bg-opacity-90 shadow-sm">
+          編輯內容
+        </button>
+        <button (click)="closeDetail()"
+          class="w-full py-3.5 bg-morandi-dark text-white rounded-2xl font-bold hover:opacity-90">
+          關閉
+        </button>
+        } @else {
+        <button (click)="saveEdit()" [disabled]="mealForm.invalid"
+          class="w-full py-3.5 bg-morandi-blue text-white rounded-2xl font-bold hover:bg-opacity-90 shadow-sm disabled:opacity-50">
+          確認儲存
+        </button>
+        <button (click)="isEditing.set(false)"
+          class="w-full py-3.5 bg-morandi-gray text-white rounded-2xl font-bold hover:opacity-90">
+          取消編輯
+        </button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+}

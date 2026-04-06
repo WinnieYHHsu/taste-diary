@@ -1,0 +1,38 @@
+# Database
+*.db
+*.db-journal
+*.sqlite
+LocalDiet.db
+
+# Personal information and notes
+開發工具、待修改細項.txt
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.bak
+
+# System files
+.DS_Store
+Thumbs.db
+
+# OS generated files
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+.env
+.env.*
+
+# Common output directories
+dist/
+out/
+publish/
+[Bb]in/
+[Oo]bj/
+node_modules/
+.angular/
